@@ -1,0 +1,48 @@
+# Keeps generated projects current: bumps pinned layer dependencies and runs
+# the full scaffold-and-build matrix against the latest upstream generators.
+name: Weekly freshness check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm update-versions
+      - run: pnpm check
+      - run: pnpm build
+      - id: e2e
+        run: node scripts/e2e.mjs --concurrency 3
+      - if: always() && steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: .e2e/*.log
+      - if: always() && steps.e2e.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Weekly e2e failed ($(date +%F))" \
+            --body "An upstream generator or dependency broke a template. Logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+      - if: steps.e2e.outcome == 'success'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/update-versions
+          title: "chore: update pinned layer dependency versions"
+          commit-message: "chore: update pinned layer dependency versions"
+          body: "Automated by the weekly freshness check. The full e2e matrix passed with these versions."

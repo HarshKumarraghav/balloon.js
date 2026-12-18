@@ -1,3 +1,21 @@
+## 5.0.0 (unreleased)
+
+Complete rewrite. Breaking changes:
+
+- Node.js >= 20.19 is required.
+- Projects are now created by each framework's official generator (create-next-app, create-vite, shadcn, sv, create-astro, create-nuxt) at `@latest` instead of 44 bundled templates, so they are always current (Next 16, React 19, Vite 8, Tailwind v4, Svelte 5, …).
+- Next.js "pages router" variants, the separate React SWC variants and Qwik were removed. v4 `--template` names still map to the closest v5 options.
+
+New:
+
+- Fully non-interactive mode: flags for every choice, `--yes`, `--json`, `--dry-run`; never prompts without a TTY.
+- `create-balloon list [--json]` and `create-balloon mcp` (MCP server with `list_options` / `scaffold_project`).
+- Generated projects get `AGENTS.md` + `CLAUDE.md` (and `.mcp.json` for shadcn projects).
+- `--ai-chat`: Vercel AI SDK streaming chat starter for Next.js.
+- New frameworks: SvelteKit, Astro, Nuxt (via their generators). Chakra UI v3, MUI and Ant Design layers for Next.js and React.
+- Fixed: the shadcn option (`shadcn-ui` was renamed to `shadcn`), and package-manager handling for `npx`-style commands.
+- Unit tests, an e2e scaffold-and-build matrix, CI, a weekly freshness job and a provenance-signed release workflow.
+
 #### 4.0.0 (2024-02-25)
 
 ##### Other Changes
