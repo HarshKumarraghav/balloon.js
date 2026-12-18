@@ -24,9 +24,23 @@ jobs:
       - run: pnpm build
       - name: Verify tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
-      - run: npm publish --provenance --access public
+      # v5.0.0 -> "latest"; v5.1.0-beta.0 -> "beta"; v5.1.0-rc.1 -> "rc".
+      # Pre-releases never move "latest", so `npx create-balloon@latest` is unaffected.
+      - name: Pick npm dist-tag
+        id: tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ "$version" == *-* ]]; then
+            pre="${version#*-}"
+            echo "dist_tag=${pre%%.*}" >> "$GITHUB_OUTPUT"
+            echo "prerelease=--prerelease" >> "$GITHUB_OUTPUT"
+          else
+            echo "dist_tag=latest" >> "$GITHUB_OUTPUT"
+            echo "prerelease=" >> "$GITHUB_OUTPUT"
+          fi
+      - run: npm publish --provenance --access public --tag "${{ steps.tag.outputs.dist_tag }}"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes ${{ steps.tag.outputs.prerelease }}
         env:
           GH_TOKEN: ${{ github.token }}
