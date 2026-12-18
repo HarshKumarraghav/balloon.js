@@ -5,7 +5,7 @@ import { executePlan, StepError, type ExecuteHooks, type StepResult } from "./ex
 import { isEmptyDir } from "./fs-utils.js";
 import { randomProjectName } from "./names.js";
 import { draftFromRaw, finalize, type Draft, type ResolvedOptions } from "./options.js";
-import { createPlan, formatCommand, type Plan } from "./plan.js";
+import { createPlan, describeCommand, type Plan } from "./plan.js";
 import { detectPackageManager, type PmInfo } from "./pm.js";
 import { FRAMEWORKS, UI_LIBRARIES } from "./registry.js";
 
@@ -37,7 +37,7 @@ export interface CreateContext {
 export function planSummary(plan: Plan): CreateResult["steps"] {
   return plan.steps.map((step) => ({
     title: step.title,
-    ...(step.kind === "command" ? { command: formatCommand(step) } : {}),
+    ...(describeCommand(step) ? { command: describeCommand(step) } : {}),
   }));
 }
 

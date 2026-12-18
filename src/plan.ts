@@ -25,7 +25,9 @@ export type Step =
       /** Dependency install: retried once from a clean node_modules on failure. */
       install?: boolean;
     }
-  | { kind: "layer"; title: string; layer: LayerId };
+  | { kind: "layer"; title: string; layer: LayerId }
+  /** git init + add + first commit; optional, a missing git or identity only warns. */
+  | { kind: "git"; title: string; cwd: string; message: string };
 
 export interface Plan {
   options: ResolvedOptions;
@@ -194,32 +196,12 @@ export function createPlan(options: ResolvedOptions, pmInfo: PmInfo, cwd: string
   }
 
   if (options.git) {
-    steps.push(
-      {
-        kind: "command",
-        title: "git init",
-        cmd: "git",
-        args: ["init", "-q"],
-        cwd: options.root,
-        optional: true,
-      },
-      {
-        kind: "command",
-        title: "git add",
-        cmd: "git",
-        args: ["add", "-A"],
-        cwd: options.root,
-        optional: true,
-      },
-      {
-        kind: "command",
-        title: "Initial commit",
-        cmd: "git",
-        args: ["commit", "-q", "-m", "Initial commit from create-balloon"],
-        cwd: options.root,
-        optional: true,
-      },
-    );
+    steps.push({
+      kind: "git",
+      title: "Initialize git repository",
+      cwd: options.root,
+      message: "Initial commit from create-balloon",
+    });
   }
 
   const nextSteps: string[] = [];
@@ -232,7 +214,25 @@ export function createPlan(options: ResolvedOptions, pmInfo: PmInfo, cwd: string
   return { options, steps, nextSteps };
 }
 
+const quote = (a: string) => (/[\s"'*$]/.test(a) ? JSON.stringify(a) : a);
+
 export function formatCommand(step: Extract<Step, { kind: "command" }>): string {
-  const quote = (a: string) => (/[\s"'*$]/.test(a) ? JSON.stringify(a) : a);
   return [step.cmd, ...step.args].map(quote).join(" ");
+}
+
+export const GIT_COMMANDS = (message: string): string[][] => [
+  ["init", "-q"],
+  ["add", "-A"],
+  ["commit", "-q", "-m", message],
+];
+
+/** Shell-like rendering of any step that runs commands (for --dry-run / JSON). */
+export function describeCommand(step: Step): string | undefined {
+  if (step.kind === "command") return formatCommand(step);
+  if (step.kind === "git") {
+    return GIT_COMMANDS(step.message)
+      .map((args) => ["git", ...args].map(quote).join(" "))
+      .join(" && ");
+  }
+  return undefined;
 }

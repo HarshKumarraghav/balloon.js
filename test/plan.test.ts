@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { draftFromRaw, finalize } from "../src/options.js";
-import { createPlan, formatCommand, type Step } from "../src/plan.js";
+import { isOptional } from "../src/execute.js";
+import { createPlan, describeCommand, formatCommand, type Step } from "../src/plan.js";
 import { dlx, detectPackageManager } from "../src/pm.js";
 
 const plan = (raw: Parameters<typeof draftFromRaw>[0], ua?: string) => {
@@ -63,11 +64,17 @@ describe("createPlan", () => {
     expect(layers(p.steps)).toEqual(["agents"]);
   });
 
-  it("git steps are optional so a missing git identity does not fail the run", () => {
+  it("git is one optional step so a missing git identity does not fail the run", () => {
     const p = plan({ dir: "g", framework: "react" });
-    const git = p.steps.filter((s) => s.kind === "command" && s.cmd === "git");
-    expect(git).toHaveLength(3);
-    expect(git.every((s) => s.kind === "command" && s.optional)).toBe(true);
+    const git = p.steps.filter((s) => s.kind === "git");
+    expect(git).toHaveLength(1);
+    expect(isOptional(git[0]!)).toBe(true);
+    expect(describeCommand(git[0]!)).toBe(
+      'git init -q && git add -A && git commit -q -m "Initial commit from create-balloon"',
+    );
+    expect(
+      plan({ dir: "g", framework: "react", git: false }).steps.some((s) => s.kind === "git"),
+    ).toBe(false);
   });
 });
 

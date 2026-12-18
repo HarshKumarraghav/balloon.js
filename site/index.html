@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>create-balloon</title>
+<meta name="description" content="Scaffold Next.js, React, Vue, Svelte, Astro or Nuxt with Tailwind, shadcn/ui, MUI, Chakra or Ant Design, plus AGENTS.md for coding agents. One command, always the latest versions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --bg:#0c0a10;--win:#141018;--bar:#1e1824;--line:#2a2231;
+  --ink:#e9e3ef;--dim:#8a7d94;--soft:#bdb2c7;
+  --green:#5fd38a;--cyan:#7cc8ff;--pink:#ff5e9e;--orange:#ff8a65;--amber:#ffc457}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;overflow-x:clip}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+pre{margin:0;font:inherit;white-space:pre;overflow-x:auto}
+p{margin:0}
+h1,h2{font:inherit;margin:0}
+button{font:inherit}
+
+/* window */
+.win{max-width:1120px;margin:clamp(0px,3vw,32px) auto;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:clip;box-shadow:0 30px 80px rgb(0 0 0/.5)}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.lights{display:flex;gap:7px}
+.lights i{width:12px;height:12px;border-radius:50%;background:#ff5f57}.lights i+i{background:#febc2e}.lights i+i+i{background:#28c840}
+.title{color:var(--dim);font-size:13px}
+.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.tabs a{color:var(--soft);font-size:13px;padding:8px 10px;border-radius:6px}
+.tabs a:hover{background:var(--line);color:var(--ink);text-decoration:none}
+.screen{padding:clamp(16px,3.5vw,40px)}
+
+/* prompt lines */
+section{padding-block:22px;border-bottom:1px dashed var(--line)}
+section:last-child{border-bottom:0}
+.ps{color:var(--ink);overflow-wrap:anywhere}
+.ps::before{content:"~/projects ❯ ";color:var(--green);font-weight:700}
+.ps b{font-weight:500}
+.out{margin-top:10px;color:var(--soft)}
+.c{color:var(--dim)}.g{color:var(--green)}.cy{color:var(--cyan)}.pk{color:var(--pink)}.am{color:var(--amber)}.or{color:var(--orange)}.w{color:var(--ink)}.bd{font-weight:700}
+h2{color:var(--ink);font-weight:700;margin-top:10px}
+h2::before{content:"## ";color:var(--pink)}
+.max{max-width:78ch}
+
+/* hero */
+.hero{padding-top:6px}
+.banner{display:grid;grid-template-columns:auto auto;gap:28px;align-items:end;justify-content:start}
+.ascii{font-size:min(15px,calc((100vw - 64px)/37));line-height:1;letter-spacing:0;font-weight:800;background:linear-gradient(90deg,#ff5e9e,#ff8a65 55%,#ffc457);-webkit-background-clip:text;background-clip:text;color:transparent;overflow:visible}
+.ascii .pre{display:block;font-weight:700;color:var(--dim);-webkit-text-fill-color:var(--dim);margin-bottom:4px;font-size:15px;letter-spacing:.05em}
+.bal{color:var(--pink);font-size:13px;line-height:1.1}
+.bal .a{color:var(--amber)}.bal .b{color:#a8743f}
+.tag{margin-top:22px;font-size:clamp(17px,2.2vw,22px);line-height:1.4;color:var(--ink);max-width:56ch}
+.tag span{color:var(--dim)}
+
+.install{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pms{display:flex;gap:2px;flex-wrap:wrap}
+.pms button{min-height:40px;padding:0 10px;border:0;background:none;color:var(--dim);cursor:pointer;border-radius:6px}
+.pms button::before{content:"[ "}.pms button::after{content:" ]"}
+.pms button[aria-pressed=true]{color:var(--amber)}
+.pms button:hover{color:var(--ink)}
+.cmdline{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-width:640px}
+.cmdline code{flex:1;font:inherit;font-size:16px;color:var(--amber)}
+.cmdline code::before{content:"$ ";color:var(--dim)}
+.copy{min-height:40px;padding:0 14px;border:1px solid var(--pink);border-radius:6px;background:transparent;color:var(--pink);cursor:pointer;font-weight:700}
+.copy:hover{background:var(--pink);color:#160c12}
+.cursor{display:inline-block;width:.6em;height:1.15em;background:var(--ink);vertical-align:-.2em;margin-left:2px}
+@media(prefers-reduced-motion:no-preference){.cursor{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.step{border:1px solid var(--line);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.step .n{font-weight:700}
+.step:nth-child(1) .n{color:var(--pink)}.step:nth-child(2) .n{color:var(--orange)}.step:nth-child(3) .n{color:var(--amber)}
+.step p{margin-top:6px;color:var(--soft);font-size:14px}
+
+/* two columns of output */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:6px}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:14px 16px;margin-top:10px;font-size:13.5px;line-height:1.6}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.facts div{border-left:2px solid var(--pink);padding-left:10px;font-size:14px;color:var(--soft)}
+.facts div:nth-child(2){border-color:var(--orange)}.facts div:nth-child(3){border-color:var(--amber)}.facts div:nth-child(4){border-color:var(--cyan)}
+.facts b{display:block;color:var(--ink)}
+
+footer{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;color:var(--dim);font-size:14px}
+
+@media(max-width:860px){
+  .banner{grid-template-columns:auto}.bal{display:none}
+  .steps,.cols{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .title{display:none}.tabs{margin-left:0}
+}
+@media(max-width:560px){
+  body{font-size:14px}
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .box,.out pre,pre.out{font-size:12px}
+  .cmdline code{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar">
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+    <span class="title">create-balloon — zsh — 120×40</span>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#how">how</a>
+      <a href="#frameworks">frameworks</a>
+      <a href="#agents">agents</a>
+      <a href="#files">files</a>
+      <a href="https://github.com/HarshKumarraghav/balloon.js">github ↗</a>
+      <a href="https://www.npmjs.com/package/create-balloon">npm ↗</a>
+    </nav>
+  </div>
+
+  <main class="screen">
+
+    <section class="hero" id="top">
+      <h1 class="banner">
+<pre class="ascii" aria-label="create-balloon"><span class="pre">create-</span>██████╗  █████╗ ██╗     ██╗      ██████╗  ██████╗ ███╗   ██╗
+██╔══██╗██╔══██╗██║     ██║     ██╔═══██╗██╔═══██╗████╗  ██║
+██████╔╝███████║██║     ██║     ██║   ██║██║   ██║██╔██╗ ██║
+██╔══██╗██╔══██║██║     ██║     ██║   ██║██║   ██║██║╚██╗██║
+██████╔╝██║  ██║███████╗███████╗╚██████╔╝╚██████╔╝██║ ╚████║
+╚═════╝ ╚═╝  ╚═╝╚══════╝╚══════╝ ╚═════╝  ╚═════╝ ╚═╝  ╚═══╝</pre>
+<pre class="bal" aria-hidden="true">   .-"""-.
+  /  <span class="a">.-.</span>  \
+ |  <span class="a">(   )</span>  |
+  \  <span class="a">'-'</span>  /
+   '.   .'
+     \ /
+     <span class="b">[_]</span></pre>
+      </h1>
+      <p class="tag">Start a web app with the latest everything, then hand it to your coding agent. <span>Official generators, your UI library, and AGENTS.md in one command.</span></p>
+
+      <div class="install">
+        <div class="pms" role="group" aria-label="Package manager">
+          <button type="button" data-cmd="npm create balloon@latest" aria-pressed="true">npm</button>
+          <button type="button" data-cmd="pnpm create balloon" aria-pressed="false">pnpm</button>
+          <button type="button" data-cmd="yarn create balloon" aria-pressed="false">yarn</button>
+          <button type="button" data-cmd="bun create balloon" aria-pressed="false">bun</button>
+        </div>
+      </div>
+      <div class="cmdline"><code id="cmd">npm create balloon@latest</code><button class="copy" id="copy" type="button">copy</button></div>
+    </section>
+
+    <section id="demo" aria-label="Example run">
+      <p class="ps"><b>npx create-balloon my-app -f next -u shadcn --ai-chat</b></p>
+<pre class="out"><span class="c">┌</span>  <span class="pk bd">🎈 create-balloon</span> <span class="c">v5.0.0</span>
+<span class="c">│</span>
+<span class="g">◇</span>  <span class="w">Your project</span> <span class="c">─────────────────────────────╮</span>
+<span class="c">│</span>  <span class="c">Directory</span> my-app                          <span class="c">│</span>
+<span class="c">│</span>  <span class="c">Framework</span> <span class="w bd">Next.js</span> <span class="c">·</span> TypeScript            <span class="c">│</span>
+<span class="c">│</span>  <span class="c">UI</span>        shadcn/ui                       <span class="c">│</span>
+<span class="c">│</span>  <span class="c">Extras</span>    AI chat, AGENTS.md              <span class="c">│</span>
+<span class="c">├────────────────────────────────────────────╯</span>
+<span class="g">◇</span>  Create Next.js app <span class="c">1.1s</span>
+<span class="g">◇</span>  Add AI SDK chat starter
+<span class="g">◇</span>  Initialize shadcn/ui <span class="c">19.4s</span>
+<span class="g">◇</span>  Write AGENTS.md / CLAUDE.md
+<span class="g">◇</span>  Install dependencies (npm) <span class="c">1.0s</span>
+<span class="g">◇</span>  Initialize git repository
+<span class="g">◇</span>  <span class="w">Next steps</span> <span class="c">──────────────────────────────╮</span>
+<span class="c">│</span>  <span class="cy">cd my-app</span>                                <span class="c">│</span>
+<span class="c">│</span>  <span class="cy">npm run dev</span>                              <span class="c">│</span>
+<span class="c">│</span>  <span class="pk">◆</span> AGENTS.md tells your coding agent      <span class="c">│</span>
+<span class="c">│</span>    how this project works.                <span class="c">│</span>
+<span class="c">├──────────────────────────────────────────╯</span>
+<span class="c">└</span>  <span class="g">✔</span> Created <span class="w bd">my-app</span> in 21.6s 🎈</pre>
+    </section>
+
+    <section id="how">
+      <p class="ps"><b>cat how-it-works.md</b></p>
+      <div class="out">
+        <h2>Never stale, because nothing is copied</h2>
+        <p class="max" style="margin-top:8px">Old starter kits rot the week they ship. create-balloon keeps no templates: every project begins with the framework team's own generator at <span class="am">@latest</span>, and Balloon only adds small, tested layers on top.</p>
+        <div class="steps">
+          <div class="step"><span class="n">1. official generator</span><p><span class="w">create-next-app</span>, <span class="w">create-vite</span>, <span class="w">shadcn</span>, <span class="w">sv</span>, <span class="w">create-astro</span> or <span class="w">create-nuxt</span>, run with every prompt answered.</p></div>
+          <div class="step"><span class="n">2. balloon layers</span><p>Tailwind v4, Material UI, Chakra UI v3 or Ant Design: dependencies, providers and a working demo page. Optional AI SDK chat starter.</p></div>
+          <div class="step"><span class="n">3. agent files</span><p><span class="w">AGENTS.md</span> with the stack, real scripts and conventions; <span class="w">CLAUDE.md</span> that imports it; shadcn MCP server for shadcn projects.</p></div>
+        </div>
+        <p class="c" style="margin-top:14px"># Every framework × UI combination is scaffolded, installed and built in CI every week.</p>
+      </div>
+    </section>
+
+    <section id="frameworks">
+      <p class="ps"><b>npx create-balloon list</b></p>
+      <pre class="out" id="list"></pre>
+    </section>
+
+    <section id="agents">
+      <p class="ps"><b>cat for-agents.md</b></p>
+      <div class="out">
+        <h2>Built to be run by agents</h2>
+        <p class="max" style="margin-top:8px">Claude Code, Cursor, Codex or a CI job can create a project with nobody at the keyboard: no prompts, structured output, and a plan you can check first.</p>
+        <div class="cols">
+          <div>
+            <p style="margin-top:14px" class="c"># one flag per choice, one JSON result on stdout</p>
+<pre class="box"><span class="g">❯</span> npx create-balloon web -f react -u tailwind \
+    --pm pnpm --no-install --json
+{
+  <span class="cy">"ok"</span>: <span class="am">true</span>,
+  <span class="cy">"path"</span>: <span class="or">"/work/web"</span>,
+  <span class="cy">"options"</span>: { <span class="cy">"framework"</span>: <span class="or">"react"</span>, <span class="cy">"ui"</span>: <span class="or">"tailwind"</span>, … },
+  <span class="cy">"steps"</span>: [ … ],
+  <span class="cy">"nextSteps"</span>: [<span class="or">"cd web"</span>, <span class="or">"pnpm install"</span>, <span class="or">"pnpm dev"</span>]
+}</pre>
+          </div>
+          <div>
+            <p style="margin-top:14px" class="c"># or as an MCP server: list_options, scaffold_project</p>
+<pre class="box"><span class="g">❯</span> claude mcp add create-balloon -- npx -y create-balloon@latest mcp
+
+<span class="c"># any MCP client</span>
+{ <span class="cy">"mcpServers"</span>: { <span class="cy">"create-balloon"</span>: {
+    <span class="cy">"command"</span>: <span class="or">"npx"</span>,
+    <span class="cy">"args"</span>: [<span class="or">"-y"</span>, <span class="or">"create-balloon@latest"</span>, <span class="or">"mcp"</span>] } } }</pre>
+          </div>
+        </div>
+        <div class="facts">
+          <div><b>--dry-run</b>exact commands, nothing written</div>
+          <div><b>list --json</b>every valid combination</div>
+          <div><b>exit codes</b>0 ok · 1 step failed · 2 bad input · 130 cancelled</div>
+          <div><b>llms.txt</b>shipped in the npm package</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="files">
+      <p class="ps"><b>tree my-app &amp;&amp; head AGENTS.md</b></p>
+      <div class="cols">
+<pre class="out">my-app
+├── src/app/                  <span class="c"># create-next-app</span>
+├── src/app/chat/page.tsx     <span class="pk"># --ai-chat</span>
+├── src/app/api/chat/route.ts <span class="pk"># --ai-chat</span>
+├── src/components/ui/        <span class="c"># shadcn</span>
+├── .env.example              <span class="pk"># AI_GATEWAY_API_KEY</span>
+├── .mcp.json                 <span class="pk"># shadcn MCP server</span>
+├── AGENTS.md                 <span class="pk"># stack, scripts, conventions</span>
+└── CLAUDE.md                 <span class="pk"># @AGENTS.md</span></pre>
+<pre class="out"><span class="pk">## Commands</span>
+- Install: `pnpm install`
+- Dev server (http://localhost:3000): `pnpm dev`
+- Production build: `pnpm build`
+- Lint: `pnpm lint`
+
+<span class="pk">## Working agreement</span>
+- Use pnpm only; do not add other lockfiles.
+- Before finishing a change, run `pnpm build`,
+  `pnpm lint` and fix what they report.</pre>
+      </div>
+      <p class="c" style="margin-top:10px"># Commands are read from the generated project's real package.json.</p>
+    </section>
+
+    <section>
+      <p class="ps"><b>exit</b></p>
+      <footer class="out">
+        <span>MIT · Node.js 20.19+</span>
+        <a href="https://github.com/HarshKumarraghav/balloon.js">github</a>
+        <a href="https://www.npmjs.com/package/create-balloon">npm</a>
+        <a href="https://github.com/HarshKumarraghav/balloon.js/blob/main/CHANGELOG.md">changelog</a>
+        <a href="https://github.com/HarshKumarraghav/balloon.js/issues">report a bug</a>
+      </footer>
+      <p class="ps" style="margin-top:18px"><span class="cursor" aria-hidden="true"></span></p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+{
+  const all = ["none", "tailwind", "shadcn", "mui", "chakra", "antd"];
+  const vt = ["none", "tailwind"];
+  const rows = [
+    ["Next.js", "ts/js", all, true],
+    ["React", "ts/js", all],
+    ["Vue", "ts/js", vt],
+    ["Svelte", "ts/js", vt],
+    ["SvelteKit", "ts/js", vt],
+    ["Solid", "ts/js", vt],
+    ["Preact", "ts/js", vt],
+    ["Vanilla", "ts/js", vt],
+    ["Lit", "ts/js", ["none"]],
+    ["Astro", "ts", ["none"]],
+    ["Nuxt", "ts", ["none"]],
+  ];
+  const colors = { "Next.js": "w", React: "cy", Vue: "g", Svelte: "or", SvelteKit: "or", Solid: "cy", Preact: "pk", Vanilla: "am", Lit: "cy", Astro: "pk", Nuxt: "g" };
+  const head = `<span class="c">${"FRAMEWORK".padEnd(12)}${"LANG".padEnd(8)}UI LIBRARIES</span>`;
+  const body = rows.map(([name, lang, ui, ai]) =>
+    `<span class="${colors[name]} bd">${name.padEnd(12)}</span>${lang.padEnd(8)}` +
+    ui.map((u) => (u === "none" ? `<span class="c">${u}</span>` : u)).join(", ") +
+    (ai ? `<span class="pk">  + ai-chat</span>` : ""),
+  );
+  document.getElementById("list").innerHTML = [
+    head, ...body, "",
+    `<span class="c">Package managers:</span> npm, pnpm, yarn, bun`,
+    `<span class="c">· shadcn/ui and ai-chat are TypeScript only.</span>`,
+  ].join("\n");
+
+  const code = document.getElementById("cmd");
+  const copy = document.getElementById("copy");
+  const pms = document.querySelectorAll(".pms button");
+  pms.forEach((b) =>
+    b.addEventListener("click", () => {
+      pms.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      code.textContent = b.dataset.cmd;
+    }),
+  );
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      copy.textContent = "copied";
+    } catch {
+      copy.textContent = "select it";
+      getSelection().selectAllChildren(code);
+    }
+    setTimeout(() => (copy.textContent = "copy"), 1600);
+  });
+}
+</script>
+</body>
+</html>

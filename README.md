@@ -55,6 +55,7 @@ npx create-balloon@latest [dir] [options]
 | `--overwrite`                         | Empty a non-empty target directory first                                              |
 | `-y, --yes`                           | Never prompt; use defaults for anything not given                                     |
 | `--json`                              | Print one JSON result on stdout (implies `--yes`)                                     |
+| `--verbose`                           | Stream generator output instead of the progress spinner                               |
 | `--dry-run`                           | Print the exact commands without running anything                                     |
 | `-t, --template <name>`               | v4 template names (`react-tw-ts`, `next-app-cui-js`, …) still work                    |
 

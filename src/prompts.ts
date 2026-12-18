@@ -4,6 +4,7 @@ import { isEmptyDir } from "./fs-utils.js";
 import type { Draft } from "./options.js";
 import { toValidPackageName } from "./options.js";
 import { PACKAGE_MANAGERS, type PackageManager } from "./pm.js";
+import { frameworkLabel } from "./ui.js";
 import { FRAMEWORKS, getFramework, uiChoices, type FrameworkDef, type Lang } from "./registry.js";
 
 export class CancelledError extends Error {
@@ -56,7 +57,11 @@ export async function promptForMissing(
     draft.framework = check(
       await p.select({
         message: "Framework",
-        options: FRAMEWORKS.map((f) => ({ value: f.id, label: f.label, hint: f.hint })),
+        options: FRAMEWORKS.map((f) => ({
+          value: f.id,
+          label: frameworkLabel(f.id),
+          hint: f.hint,
+        })),
         initialValue: "next" as const,
       }),
     );

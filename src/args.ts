@@ -14,6 +14,7 @@ export interface RawOptions {
   yes?: boolean;
   json?: boolean;
   dryRun?: boolean;
+  verbose?: boolean;
   template?: string;
 }
 
@@ -51,6 +52,7 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
         yes: { type: "boolean", short: "y" },
         json: { type: "boolean" },
         "dry-run": { type: "boolean" },
+        verbose: { type: "boolean" },
         template: { type: "string", short: "t" },
         help: { type: "boolean", short: "h" },
         version: { type: "boolean", short: "v" },
@@ -89,6 +91,7 @@ export function parseCliArgs(argv: string[]): ParsedArgs {
       yes: values.yes,
       json: values.json,
       dryRun: values["dry-run"],
+      verbose: values.verbose,
       template: values.template,
     },
   };
@@ -117,6 +120,7 @@ Options:
       --json             Print one JSON result to stdout (implies --yes);
                          generator output goes to stderr
       --dry-run          Print the plan without touching the disk
+      --verbose          Stream generator output instead of a progress spinner
   -t, --template <name>  v4 template name (e.g. react-tw-ts), still accepted
   -h, --help             Show this help
   -v, --version          Show version
