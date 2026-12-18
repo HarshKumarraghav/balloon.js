@@ -26,4 +26,10 @@ add e2e cases for each framework it supports.
 ## Releasing
 
 Bump `version` in `package.json`, update `CHANGELOG.md`, merge, then push a
-`vX.Y.Z` tag. The release workflow publishes to npm with provenance.
+matching tag. The release workflow publishes to npm with provenance:
+
+- `v5.1.0` publishes under `latest`.
+- `v5.1.0-beta.0` publishes under `beta` (`-rc.1` → `rc`, `-next.0` → `next`) and is
+  marked as a pre-release on GitHub. `latest` does not move.
+
+The tag must equal `v` + `package.json` version, or the workflow stops before publishing.
