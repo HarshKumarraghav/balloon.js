@@ -1,32 +1,27 @@
-name: Issue - Issue Template
-description: Report a software bug on /learn, /news, Community Forum, Code Radio, or any of the platforms.
-labels: ['type: bug', 'status: waiting triage']
+name: Bug report
+description: A scaffold failed, or a generated project does not install, build or run.
+labels: ["bug"]
 body:
-  - type: markdown
+  - type: input
     attributes:
-      value: If you're reporting a security issue, don't create a GitHub issue. Instead, visit https://periodically.tech
-  - type: textarea
-    attributes:
-      label: Describe the Issue
-      description: A clear and concise description of the issue you encountered.
+      label: Command
+      description: The exact command you ran. Add `--dry-run` to see the plan.
+      placeholder: npx create-balloon@latest my-app -f next -u shadcn --pm pnpm
     validations:
       required: true
   - type: textarea
     attributes:
-      label: Screenshots
-      description: If applicable, add screenshots to help explain your problem. You can drag and drop `png`, `jpg`, `gif`, etc. in this box.
+      label: What happened
+      description: Error output. With `--json`, paste the JSON result too.
+      render: shell
     validations:
-      required: false
-  - type: textarea
+      required: true
+  - type: input
     attributes:
-      label: System
-      description: Please complete the following information.
-      value: 
+      label: Environment
+      description: create-balloon version (`npx create-balloon@latest -v`), Node version, OS, package manager.
     validations:
-      required: false
+      required: true
   - type: textarea
     attributes:
       label: Additional context
-      description: Add any other context about the problem here.
-    validations:
-      required: false

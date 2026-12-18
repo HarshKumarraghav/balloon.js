@@ -1,0 +1,19 @@
+# create-balloon
+
+> CLI that scaffolds web projects using each framework's official generator, then adds a UI library, an optional Vercel AI SDK chat starter, and AGENTS.md/CLAUDE.md. Fully non-interactive mode for coding agents.
+
+Run: `npx create-balloon@latest <dir> -f <framework> [--ts|--js] -u <ui> [--ai-chat] [--pm npm|pnpm|yarn|bun] [--no-install] [--no-git] [--overwrite] --json`
+
+- Frameworks: next (ts/js; ui: none, tailwind, shadcn[ts], mui, chakra, antd; --ai-chat[ts]), react (ts/js; ui: none, tailwind, shadcn[ts], mui, chakra, antd), vue/svelte/solid/preact/vanilla (ts/js; none, tailwind), lit (ts/js; none), sveltekit (ts/js; none, tailwind), astro (ts; none), nuxt (ts; none).
+- `--json`: never prompts; prints one JSON object to stdout: `{ "ok": true, "path", "projectName", "options", "steps", "nextSteps" }` or `{ "ok": false, "error": { "type", "message" } }`. Generator logs go to stderr.
+- `--dry-run`: returns the planned commands without running them.
+- `create-balloon list --json`: machine-readable option matrix.
+- `create-balloon mcp`: stdio MCP server with tools `list_options` and `scaffold_project`.
+- Exit codes: 0 ok, 1 step failed, 2 invalid usage, 130 cancelled.
+- Target directory must be new or empty unless `--overwrite` is given. Directory basename must be a valid npm package name.
+- Requires network access and Node.js >= 20.19 (Astro/Nuxt/SvelteKit generators need newer Node 22/24).
+
+## Docs
+
+- [README](https://github.com/HarshKumarraghav/balloon.js#readme)
+- [Architecture](https://github.com/HarshKumarraghav/balloon.js/blob/main/docs/ARCHITECTURE.md)

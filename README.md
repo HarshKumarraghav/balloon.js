@@ -1,83 +1,129 @@
-# Create-balloon CLI
+# create-balloon 🎈
 
-Unleash Your Creative Power with Create-balloon CLI - The Ultimate App Starter Kit Generator.
-
-![Create-balloon](https://github.com/HarshKumarraghav/balloon.js/assets/72187191/cc79fc02-beff-4639-984e-b657465f2d9f)
-
-## Installation
-
-Try it out using this command.
+One CLI to start a modern web project: pick a framework, a UI library and
+whether you want an AI chat starter. create-balloon runs the framework's
+**official generator** (so you always get the current version), adds your UI
+library on top, and writes `AGENTS.md` / `CLAUDE.md` so AI coding agents
+understand the project from the first prompt.
 
 ```bash
-  npx create-balloon@latest
-
+npm create balloon@latest
+# or: pnpm create balloon / yarn create balloon / bun create balloon
 ```
 
-## Description
+![create-balloon](https://github.com/HarshKumarraghav/balloon.js/assets/72187191/cc79fc02-beff-4639-984e-b657465f2d9f)
 
-Create-balloon CLI is a versatile and powerful command-line tool that empowers developers to effortlessly generate state-of-the-art application starter kits for a wide range of modern frontend frameworks and UI libraries. Whether you're building applications using Next.js, React, Vue, Preact, Svelte, Solid, Qwik, or other popular frameworks, Create-balloon CLI has got you covered. It offers seamless integration with essential UI libraries like Tailwind, Tailwind + SchadCn UI, ChakraUI, AntDesign, and MaterialUI, allowing you to kickstart your project with stunning visual design and exceptional user experiences.
+## What you can create
 
-## Features
+| Framework (`-f`)                          | Base generator                       | Lang   | UI (`-u`)                                                   |
+| ----------------------------------------- | ------------------------------------ | ------ | ----------------------------------------------------------- |
+| `next`                                    | create-next-app (App Router, `src/`) | ts, js | none, tailwind, shadcn\*, mui, chakra, antd · `--ai-chat`\* |
+| `react`                                   | create-vite                          | ts, js | none, tailwind, shadcn\*, mui, chakra, antd                 |
+| `vue` `svelte` `solid` `preact` `vanilla` | create-vite                          | ts, js | none, tailwind                                              |
+| `lit`                                     | create-vite                          | ts, js | none                                                        |
+| `sveltekit`                               | sv create                            | ts, js | none, tailwind                                              |
+| `astro`                                   | create-astro                         | ts     | none                                                        |
+| `nuxt`                                    | create-nuxt                          | ts     | none                                                        |
 
-- **Framework Diversity:** Create starter kits for various frontend frameworks like Next.js, React, Vue, Preact, and more, supporting the latest features and best practices.
-- **UI Library Integration:** Seamlessly integrate popular UI libraries such as Tailwind, Tailwind + SchadCn UI, ChakraUI, AntDesign, and MaterialUI, giving you a head start in designing beautiful and responsive interfaces.
+\* TypeScript only. Run `npx create-balloon@latest list` for the live matrix.
 
-- **Flexible Customization:** Tailor your project's configuration and architecture to suit your specific needs. Modify and extend the generated code effortlessly.
+**Extras**
 
-- **TypeScript Ready:** Generate projects with TypeScript support out-of-the-box, enabling type-safe development and enhancing code quality.
+- `--ai-chat`: a streaming chat page (`/chat`) and route handler built on the
+  [Vercel AI SDK](https://ai-sdk.dev) through AI Gateway. Set
+  `AI_GATEWAY_API_KEY` in `.env.local` and run.
+- **Agent files** (on by default): `AGENTS.md` with the stack, the real scripts
+  and conventions for your framework + UI library, `CLAUDE.md` importing it,
+  and `.mcp.json` with the shadcn MCP server for shadcn projects. If the
+  framework already writes an `AGENTS.md` (Next.js, Astro), ours is merged in.
 
-- **Optimized Bundling:** Utilize the Rollup bundler to create efficient and performant bundles for your applications, ensuring fast loading times and smooth user experiences.
+## Usage
 
-- **Effortless Setup:** Initiate projects with a single command, eliminating the hassle of configuring multiple tools and dependencies.
+```bash
+npx create-balloon@latest [dir] [options]
+```
 
-- **Node.js Powered:** Leverage the flexibility and speed of Node.js to handle project generation and dependencies efficiently.
+| Option                                |                                                                                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------- |
+| `-f, --framework <id>`                | See the table above                                                                   |
+| `-l, --lang <ts\|js>`, `--ts`, `--js` | Default `ts`                                                                          |
+| `-u, --ui <id>`                       | `none` `tailwind` `shadcn` `mui` `chakra` `antd` (default `tailwind` where supported) |
+| `--ai-chat`                           | AI SDK chat starter (Next.js + TS)                                                    |
+| `--no-agents`                         | Skip `AGENTS.md` / `CLAUDE.md`                                                        |
+| `--pm <npm\|pnpm\|yarn\|bun>`         | Default: the package manager you ran it with                                          |
+| `--no-install`, `--no-git`            | Skip install / `git init` + first commit                                              |
+| `--overwrite`                         | Empty a non-empty target directory first                                              |
+| `-y, --yes`                           | Never prompt; use defaults for anything not given                                     |
+| `--json`                              | Print one JSON result on stdout (implies `--yes`)                                     |
+| `--dry-run`                           | Print the exact commands without running anything                                     |
+| `-t, --template <name>`               | v4 template names (`react-tw-ts`, `next-app-cui-js`, …) still work                    |
 
-- **Constant Updates:** Stay up-to-date with the latest frontend technologies and UI trends through regular CLI updates and additions of new frameworks and libraries.
+Examples:
 
-- **Documentation and Community:** Access comprehensive documentation and join a vibrant community of developers for guidance, support, and inspiration.
+```bash
+# Next.js + shadcn/ui + AI chat, with pnpm
+npx create-balloon@latest my-app -f next -u shadcn --ai-chat --pm pnpm -y
 
-## Why Choose Create-balloon CLI?
+# React (JS) + Material UI, don't install yet
+npx create-balloon@latest web -f react --js -u mui --no-install -y
 
-Create-balloon CLI streamlines the process of creating cutting-edge frontend applications by providing a unified and customizable environment. With support for multiple frameworks and UI libraries, you can focus on what truly matters – crafting exceptional user interfaces and delivering remarkable user experiences. Take the complexity out of project setup and development, and dive straight into building the next generation of web applications.
+# See what would happen
+npx create-balloon@latest my-app -f sveltekit -u tailwind --dry-run
+```
 
-**Unlock Your Creative Potential with Create-balloon CLI Today!**
+## For AI agents and scripts
+
+create-balloon is built to be driven by coding agents and CI:
+
+- **Never blocks.** With `--yes`, `--json`, or no TTY it doesn't prompt. Missing
+  or invalid input fails fast with a clear message and exit code `2`.
+- **Machine-readable.** `--json` writes exactly one JSON document to stdout
+  (`{ ok, path, options, steps, nextSteps }` or `{ ok: false, error }`); all
+  generator output goes to stderr.
+- **Discoverable.** `create-balloon list --json` describes every framework,
+  UI library and valid combination.
+- **Plannable.** `--dry-run` returns the exact commands that would run.
+- **MCP server.** `create-balloon mcp` exposes `list_options` and
+  `scaffold_project` over stdio:
+
+  ```json
+  {
+    "mcpServers": {
+      "create-balloon": { "command": "npx", "args": ["-y", "create-balloon@latest", "mcp"] }
+    }
+  }
+  ```
+
+  Claude Code: `claude mcp add create-balloon -- npx -y create-balloon@latest mcp`
+
+Exit codes: `0` success, `1` a step failed, `2` invalid usage, `130` cancelled.
+
+## Requirements
+
+Node.js 20.19+ (some generators, such as Astro and Nuxt, need a newer Node 22 or 24).
+Network access is needed: generators are downloaded at `@latest`.
+
+## How it stays up to date
+
+v4 shipped 44 copied templates that went stale. v5 never copies a framework
+starter. Base projects come from the official generators, and create-balloon
+only applies small layers on top. Layer dependency versions live in
+`src/versions.ts`. A weekly CI job refreshes them and scaffolds, installs and
+builds every combination. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Contributing
 
-Contributions are always welcome!
-
-See `contributing.md` for ways to get started.
-
-Please adhere to this project's `code of conduct`.
-
-### Run Balloon.js Locally
-
-Clone the project
-
 ```bash
-git clone https://github.com/HarshKumarraghav/balloon.js.git
+git clone https://github.com/HarshKumarraghav/balloon.js.git && cd balloon.js
+pnpm install
+pnpm check                         # typecheck, lint, format, unit tests
+pnpm build && node index.js --help
+pnpm e2e -- --filter react         # real scaffold + install + build
 ```
 
-Go to the project directory
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Please
+follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-```bash
-  cd balloon.js
-```
+## License
 
-Install dependencies
-
-```bash
-  npm install
-```
-
-Start the server
-
-```bash
-  npm run dev
-```
-
-For build
-
-```bash
-  npm run build
-```
+MIT
